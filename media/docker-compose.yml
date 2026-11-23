@@ -5,15 +5,20 @@ networks:
   default:
     name: media
     external: true
-  vpn:
-    name: vpn
-    external: true
 ##############NETWORKS##############
+
+# Cap container logs so chatty services can't fill the disk
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 services:
   bazarr:
-    image: ghcr.io/linuxserver/bazarr:latest
+    image: lscr.io/linuxserver/bazarr:latest
     container_name: bazarr
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -28,19 +33,22 @@ services:
   lidarr:
     image: lscr.io/linuxserver/lidarr:latest
     container_name: lidarr
+    logging: *default-logging
     volumes:
       - ${MEDIA_CONFIG_DIR}/lidarr:/config
       - ${MEDIA_DIR}:/media
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
+      - TZ=${TZ}
     restart: unless-stopped
     ports:
       - "33332:8686"
 
   nzbget: #usenet download agent
-    image: ghcr.io/linuxserver/nzbget:latest
+    image: lscr.io/linuxserver/nzbget:latest
     container_name: nzbget
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -55,6 +63,7 @@ services:
   seerr: #media requesting tool
     image: ghcr.io/seerr-team/seerr:latest
     container_name: seerr
+    logging: *default-logging
     init: true
     environment:
       - PUID=${PUID}
@@ -74,10 +83,9 @@ services:
 
   plex: # Media Server
     container_name: plex
+    logging: *default-logging
     image: ghcr.io/hotio/plex:latest
     restart: unless-stopped
-    logging:
-      driver: json-file
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -95,8 +103,9 @@ services:
     network_mode: host
 
   prowlarr: #indexer manager for Sonarr & Radarr
-    image: ghcr.io/linuxserver/prowlarr:latest
+    image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -108,8 +117,9 @@ services:
     restart: unless-stopped
 
   radarr: #movie search agent
-    image: ghcr.io/linuxserver/radarr:latest
+    image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -122,10 +132,10 @@ services:
       - "33336:7878"
     restart: unless-stopped
 
-
   sonarr: #TV show search agent
-    image: ghcr.io/linuxserver/sonarr:latest
+    image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -140,9 +150,12 @@ services:
 
   notifiarr:
     container_name: notifiarr
+    logging: *default-logging
     hostname: notifiarr
     image: golift/notifiarr:latest
     restart: unless-stopped
+    environment:
+      - TZ=${TZ}
     ports:
       - "33340:5454"
     volumes:
@@ -151,8 +164,9 @@ services:
       - /etc/machine-id:/etc/machine-id
 
   tautulli: #plex monitoring
-    image: ghcr.io/linuxserver/tautulli:latest
+    image: lscr.io/linuxserver/tautulli:latest
     container_name: tautulli
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -165,45 +179,10 @@ services:
       - "33338:8181"
     restart: unless-stopped
 
-  # gluetun:
-  #   image: qmcgaw/gluetun:latest
-  #   container_name: gluetun-vpn
-  #   cap_add:
-  #     - NET_ADMIN
-  #   devices:
-  #     - /dev/net/tun:/dev/net/tun
-  #   volumes:
-  #     - ${MEDIA_CONFIG_DIR}/gluetun:/gluetun
-  #   environment:
-  #     - VPN_SERVICE_PROVIDER=${GLUETUN_VPN_PROVIDER}
-  #     - OPENVPN_USER=${GLUETUN_USER}
-  #     - OPENVPN_PASSWORD=${GLUETUN_PW}
-  #     - SERVER_REGIONS=${GLUETUN_REGION}
-  #     - DOT=off
-  #     - DNS_ADDRESS=8.8.8.8
-  #   ports:
-  #     #the container port(s) should be the ones needed for the container you want to use the gluetun network
-  #     - "33339:8080"
-  #     - "36881:36881"
-  #     - "36881:36881/udp"
-  #   networks:
-  #     - vpn
-
-  watchtower-media: # Auto-updates containers when upstream images change
-    image: containrrr/watchtower:latest
-    container_name: watchtower-media
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    environment:
-      - TZ=${TZ}
-      - WATCHTOWER_SCHEDULE=0 0 4 * * *  # check for new images daily at 4 AM
-      - WATCHTOWER_CLEANUP=true           # remove old images after update
-      - WATCHTOWER_INCLUDE_STOPPED=false
-    restart: unless-stopped
-
   kometa: # Plex Meta Manager (rebranded to Kometa) - automates Plex collections, overlays & metadata
     image: kometateam/kometa:latest
     container_name: kometa
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -217,6 +196,7 @@ services:
   qbittorrent-media:
     image: lscr.io/linuxserver/qbittorrent:latest
     container_name: qbittorrent-media
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -230,7 +210,4 @@ services:
       - 33339:8080
       - 36881:6881
       - 36881:6881/udp
-    # depends_on:
-    #   gluetun:
-    #     condition: service_healthy
     restart: unless-stopped

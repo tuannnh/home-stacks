@@ -92,6 +92,8 @@ services:
       - ${MEDIA_CONFIG_DIR}/plex:/config
       - ${PLEX_MEDIA_DIR}:/data
       - /tmp:/transcode
+    devices:
+      - /dev/dri:/dev/dri
     network_mode: host
 
   prowlarr: #indexer manager for Sonarr & Radarr

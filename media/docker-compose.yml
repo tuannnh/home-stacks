@@ -1,5 +1,11 @@
 name: media
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 ##############NETWORKS##############
 networks:
   default:
@@ -14,6 +20,7 @@ services:
   bazarr:
     image: ghcr.io/linuxserver/bazarr:latest
     container_name: bazarr
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -28,6 +35,7 @@ services:
   lidarr:
     image: lscr.io/linuxserver/lidarr:latest
     container_name: lidarr
+    logging: *default-logging
     volumes:
       - ${MEDIA_CONFIG_DIR}/lidarr:/config
       - ${MEDIA_DIR}:/media
@@ -41,6 +49,7 @@ services:
   nzbget: #usenet download agent
     image: ghcr.io/linuxserver/nzbget:latest
     container_name: nzbget
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -55,6 +64,7 @@ services:
   seerr: #media requesting tool
     image: ghcr.io/seerr-team/seerr:latest
     container_name: seerr
+    logging: *default-logging
     init: true
     environment:
       - PUID=${PUID}
@@ -74,10 +84,9 @@ services:
 
   plex: # Media Server
     container_name: plex
+    logging: *default-logging
     image: ghcr.io/hotio/plex:latest
     restart: unless-stopped
-    logging:
-      driver: json-file
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -87,7 +96,6 @@ services:
       - PLEX_PASS=${PLEX_PASS}
       - PLEX_CLAIM_TOKEN=${PLEX_CLAIM_TOKEN}
       - PLEX_ADVERTISE_URL=${PLEX_ADVERTISE_URL}
-      - PLEX_NO_AUTH_NETWORKS=${PLEX_NO_AUTH_NETWORKS}
     volumes:
       - ${MEDIA_CONFIG_DIR}/plex:/config
       - ${PLEX_MEDIA_DIR}:/data
@@ -99,6 +107,7 @@ services:
   prowlarr: #indexer manager for Sonarr & Radarr
     image: ghcr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -112,6 +121,7 @@ services:
   radarr: #movie search agent
     image: ghcr.io/linuxserver/radarr:latest
     container_name: radarr
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -128,6 +138,7 @@ services:
   sonarr: #TV show search agent
     image: ghcr.io/linuxserver/sonarr:latest
     container_name: sonarr
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -142,6 +153,7 @@ services:
 
   notifiarr:
     container_name: notifiarr
+    logging: *default-logging
     hostname: notifiarr
     image: golift/notifiarr:latest
     restart: unless-stopped
@@ -155,6 +167,7 @@ services:
   tautulli: #plex monitoring
     image: ghcr.io/linuxserver/tautulli:latest
     container_name: tautulli
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -191,21 +204,10 @@ services:
   #   networks:
   #     - vpn
 
-  watchtower-media: # Auto-updates containers when upstream images change
-    image: containrrr/watchtower:latest
-    container_name: watchtower-media
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    environment:
-      - TZ=${TZ}
-      - WATCHTOWER_SCHEDULE=0 0 4 * * *  # check for new images daily at 4 AM
-      - WATCHTOWER_CLEANUP=true           # remove old images after update
-      - WATCHTOWER_INCLUDE_STOPPED=false
-    restart: unless-stopped
-
   kometa: # Plex Meta Manager (rebranded to Kometa) - automates Plex collections, overlays & metadata
     image: kometateam/kometa:latest
     container_name: kometa
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -219,6 +221,7 @@ services:
   qbittorrent-media:
     image: lscr.io/linuxserver/qbittorrent:latest
     container_name: qbittorrent-media
+    logging: *default-logging
     environment:
       - PUID=${PUID}
       - PGID=${PGID}

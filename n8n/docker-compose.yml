@@ -49,7 +49,8 @@ services:
     environment:
       SANDBOX_API_KEYS: ${N8N_SANDBOX_SERVICE_API_KEY}
       SANDBOX_API_RUNNER_REGISTRATION_TOKEN: ${SANDBOX_RUNNER_REGISTRATION_TOKEN}
-      SANDBOX_RUNNER_API_KEYS: ${SANDBOX_RUNNER_API_KEYS}
+      # key the API sends (x-api-key) to the runner; must be in the runner's SANDBOX_RUNNER_API_KEYS
+      SANDBOX_API_RUNNER_API_KEY: ${SANDBOX_RUNNER_API_KEYS}
       SANDBOX_API_GRPC_TLS_CERT_FILE: /tls/api/grpc-server.crt
       SANDBOX_API_GRPC_TLS_KEY_FILE: /tls/api/grpc-server.key
       SANDBOX_API_GRPC_TLS_CLIENT_CA_FILE: /tls/api/ca.crt

@@ -102,6 +102,32 @@ services:
     networks:
       - n8n
 
+  # --- n8n Assistant web search (self-hosted SearXNG) ----------------------
+  # Internal only: n8n reaches it at http://searxng:8080 over the `n8n` network.
+  searxng:
+    image: ghcr.io/searxng/searxng:${SEARXNG_VERSION:-latest}
+    container_name: n8n-searxng
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+    configs:
+      - source: searxng-settings
+        target: /etc/searxng/settings.yml
+    restart: unless-stopped
+    networks:
+      - n8n
+
+configs:
+  searxng-settings:
+    content: |
+      use_default_settings: true
+      server:
+        limiter: false
+        image_proxy: false
+      search:
+        formats:
+          - html
+          - json
+
 networks:
   n8n:
     name: n8n
